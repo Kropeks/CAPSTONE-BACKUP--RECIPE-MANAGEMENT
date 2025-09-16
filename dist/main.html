@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SavoryFlavors - Recipe Management and Community Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .bg-mainpage-bg { background-color: #AAB99A; }
+    .bg-recipe-card { background-color: #C1D2AF; }
+    .recipe-card { background-color: #6B8E23; }
+    .bg-olive-green { background-color: #808000; }
+    .bg-matte-green { background-color: #9ACD32; }
+    .text-matte-green { color: #556B2F; }
+    .text-olive-green { color: #6B8E23; }
+    .title-font { font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0.2px; }
+    h1, h2, h3, h4, #brandTitle { font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .hover-cursive:hover { font-family: 'Kalam', cursive; }
+    .fitsavory-hover:hover { font-family: 'Merienda', cursive; font-weight: 700; }
+    .hover-scale-200 { transition: transform 200ms ease-out; transform-origin: center; }
+    .hover-scale-200:hover { transform: scale(2); }
+    /* Featured recipes tab styles */
+    .featured-tab {
+      background: transparent;
+      color: #6B8E23;
+    }
+    .featured-tab.active {
+      background: #6B8E23;
+      color: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    /* Truncate text with ellipsis after 2 lines */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-clamp: 2;
+    }
+    
+    /* Screen reader only utility class */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+    
+    /* Custom styles */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-clamp: 2;
+    }
+    
+    /* Carousel styles */
+    #featuredRecipes {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+      will-change: transform;
+      height: 100%;
+    }
+    
+    .carousel-container {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 80vh;
+      min-height: 600px;
+    }
+    
+    .carousel-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.95);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0.9;
+      backdrop-filter: blur(4px);
+    }
+    
+    .carousel-nav-btn:hover {
+      opacity: 1;
+      transform: translateY(-50%) scale(1.15);
+      background-color: white;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+    
+    .carousel-nav-btn:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+    
+    .carousel-nav-btn.prev {
+      left: 1rem;
+    }
+    
+    .carousel-nav-btn.next {
+      right: 1rem;
+    }
+    
+    .carousel-nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: translateY(-50%) scale(1);
+    }
+    
+    .carousel-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .carousel-tab {
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #4B5563;
+      background-color: #F3F4F6;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .carousel-tab:hover {
+      background-color: #E5E7EB;
+    }
+    
+    .carousel-tab.active {
+      background-color: #4B8F29;
+      color: white;
+    }
+    
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    
+    .carousel-dot {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background-color: #D1D5DB;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .carousel-dot.active {
+      background-color: #4B8F29;
+      transform: scale(1.2);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 767px) {
+      .carousel-nav-btn {
+        width: 2rem;
+        height: 2rem;
+      }
+      
+      .carousel-tab {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.8125rem;
+      }
+    }
+  </style>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* Responsive Menu Styles */
+    .tablet-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100vh;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease-in-out;
+      z-index: 1000;
+      background: white;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .tablet-menu.open {
+      transform: translateX(0);
+    }
+    
+    .tablet-menu-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+    
+    .tablet-menu-overlay.open {
+      display: block;
+      opacity: 1;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 767px) {
+      .tablet-menu {
+        width: 85%;
+      }
+      
+      #brandTitle {
+        font-size: 1.1rem;
+        max-width: 150px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .tablet-menu {
+        width: 320px;
+      }
+      
+      #brandTitle {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .tablet-menu {
+        display: none;
+      }
+      .tablet-menu-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-mainpage-bg min-h-screen flex flex-col items-center">
+
+  <!-- Header -->
+  <header class="w-full flex justify-center bg-mainpage-bg py-3 sticky top-0 z-50">
+    <div class="bg-white rounded-xl shadow flex items-center w-full max-w-screen-2xl px-3 sm:px-4 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3 sm:py-4 relative">
+      <!-- Mobile & Tablet: Hamburger menu (left side) -->
+      <div class="flex items-center">
+        <button id="mobileMenuBtn" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg bg-white border border-[#6B8E23]/30 shadow transition transform hover:scale-105" 
+                aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-bars text-[22px] text-black"></i>
+        </button>
+        <!-- Tablet Menu Title (visible only on tablet) -->
+        <span id="tabletMenuTitle" class="ml-3 text-gray-700 font-medium hidden md:block lg:hidden">Menu</span>
+      </div>
+      <a id="brandTitle" href="javascript:void(0)" class="ml-1 sm:ml-2 title-font text-lg sm:text-xl md:text-2xl font-bold text-olive-green hover-cursive cursor-pointer transition-transform duration-200 hover:scale-105 antialiased px-1.5 sm:px-2.5 py-0.5 rounded shrink-0" title="Go to top" onclick="scrollToTop(); return false;">SavoryFlavors</a>
+      <!-- Mobile-only icons (notif, upload, profile) -->
+      <div class="md:hidden flex items-center gap-1 ml-2">
+        <button id="notifBtnMobile" onclick="toggleNotifDropdown()" class="w-9 h-9 flex items-center justify-center rounded-lg bg-[#C1D2AF] border border-[#6B8E23]/30 shadow" title="Notifications">
+          <i class="fa-solid fa-bell text-[18px] text-black"></i>
+        </button>
+        <button onclick="window.location.href='upload.html'" class="w-9 h-9 flex items-center justify-center rounded-lg bg-[#C1D2AF] border border-[#6B8E23]/30 shadow" title="Upload Recipe">
+          <i class="fa-solid fa-upload text-[18px] text-black"></i>
+        </button>
+        <button id="profileBtnMobile" onclick="toggleProfileDropdown()" class="w-9 h-9 flex items-center justify-center rounded-lg bg-white border border-[#6B8E23]/30 shadow" title="Profile">
+          <i class="fa-solid fa-user text-[18px] text-black"></i>
+        </button>
+      </div>
+      <!-- Mobile Dropdowns (positioned absolutely) -->
+      <div id="notifDropdownMobile" class="absolute right-0 top-full mt-1 w-60 bg-white rounded-lg shadow-lg hidden z-50">
+        <div class="p-3 border-b font-semibold">SavoryFlavors Inbox</div>
+        <ul class="divide-y">
+          <li class="p-3 hover:bg-gray-100">Welcome to SavoryFeeds!</li>
+          <li class="p-3 hover:bg-gray-100">Your recipe was approved.</li>
+          <li class="p-3 hover:bg-gray-100">You have 2 new followers.</li>
+        </ul>
+      </div>
+      <div id="profileDropdownMobile" class="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg shadow-lg hidden z-50">
+        <div class="p-3 border-b">
+          <div class="font-semibold" id="userFullnameMobile">User</div>
+          <div class="text-sm text-gray-500" id="userUsernameMobile">@username</div>
+        </div>
+        <ul class="py-2">
+          <li><a href="profile.html" class="block px-4 py-2 hover:bg-gray-100">My Profile</a></li>
+          <li><a href="profile.html#settings" class="block px-4 py-2 hover:bg-gray-100">Settings</a></li>
+          <li><button onclick="logout()" class="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Logout</button></li>
+        </ul>
+      </div>
+      <nav class="hidden md:flex md:flex-1 min-w-0 items-center gap-x-1.5 sm:gap-x-2.5 lg:gap-x-3.5 xl:gap-x-5 text-sm sm:text-base md:text-lg font-medium relative z-10 justify-center">
+        <button onclick="showPage('cuisines')" class="nav-btn flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors duration-200 ease-out hover:text-green-700 hover:bg-[#C1D2AF]/60 hover:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]">Cuisines</button>
+        <button onclick="return requireAuth('favourites') || showPage('favourites')" class="nav-btn flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors duration-200 ease-out hover:text-green-700 hover:bg-[#C1D2AF]/60 hover:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]" data-protected>Favourites</button>
+        <a href="/fitsavory.html" class="inline-flex items-center justify-center whitespace-nowrap w-[110px] sm:w-[130px] px-3 sm:px-4 py-1.5 sm:py-2 text-center rounded-full transition duration-200 ease-out hover:text-green-700 fitsavory-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]"><span class="inline-block hover-scale-200">FitSavory</span></a>
+        <div id="categoryMenu" class="relative flex items-center">
+          <button id="categoryBtn" class="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors duration-200 ease-out hover:text-green-700 hover:bg-[#C1D2AF]/60 hover:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]" aria-haspopup="true" aria-expanded="false">Categories</button>
+          <div id="categoryDropdown" class="absolute left-0 top-full mt-2 w-96 bg-white/90 backdrop-blur-md rounded-lg shadow-lg hidden z-50" role="menu" aria-labelledby="categoryBtn">
+            <ul class="grid grid-cols-2 gap-2 p-4 text-gray-800">
+              <li><button onclick="showCategory('breakfast')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Breakfast</button></li>
+              <li><button onclick="showCategory('lunch')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Lunch</button></li>
+              <li><button onclick="showCategory('dinner')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Dinner</button></li>
+              <li><button onclick="showCategory('appetizers')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Appetizers</button></li>
+              <li><button onclick="showCategory('salads')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Salads</button></li>
+              <li><button onclick="showCategory('maincourse')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Main Course</button></li>
+              <li><button onclick="showCategory('sidedishes')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Side Dishes</button></li>
+              <li><button onclick="showCategory('bakedgoods')" class="block w-full text-left px-3 py-2 rounded transition-all duration-200 ease-out hover:bg-[#C1D2AF]/40 hover:text-green-800 hover:translate-x-1">Baked Goods</button></li>
+            </ul>
+          </div>
+        </div>
+        <button onclick="showPage('community')" class="nav-btn flex items-center px-4 py-2 rounded-full transition-colors duration-200 ease-out hover:text-green-700 hover:bg-[#C1D2AF]/60 hover:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]">Community</button>
+        <button onclick="scrollToAbout()" class="flex items-center whitespace-nowrap px-4 py-2 rounded-full transition-colors duration-200 ease-out hover:text-green-700 hover:bg-[#C1D2AF]/60 hover:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]">About Us</button>
+      </nav>
+      <!-- Mobile menu panel -->
+      <!-- Removed duplicate menu -->
+      <div class="hidden md:flex items-center gap-1.5 sm:gap-2.5 ml-1.5 sm:ml-3 md:ml-5 pl-0.5 sm:pl-1 pr-2 sm:pr-3 md:pr-5 lg:pr-7 shrink-0">
+        <div class="relative">
+          <button id="notifBtn" onclick="toggleNotifDropdown()" class="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-[#C1D2AF] border border-[#6B8E23]/30 shadow transition transform hover:scale-105 hover:bg-[#AAB99A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]" title="Notifications">
+            <i class="fa-solid fa-bell text-[18px] sm:text-[20px] text-black"></i>
+          </button>
+          <div id="notifDropdown" class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg hidden z-50">
+            <div class="p-4 border-b font-semibold">SavoryFlavors Inbox</div>
+            <ul class="divide-y">
+              <li class="p-3 hover:bg-gray-100">Welcome to SavoryFeeds!</li>
+              <li class="p-3 hover:bg-gray-100">Your recipe was approved.</li>
+              <li class="p-3 hover:bg-gray-100">You have 2 new followers.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="relative">
+          <button id="profileBtn" onclick="toggleProfileDropdown()" class="relative w-11 h-11 flex items-center justify-center rounded-lg bg-white border border-[#6B8E23]/30 shadow transition transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]" title="Profile">
+            <i class="fa-solid fa-user text-[22px] text-black"></i>
+          </button>
+          <div id="profileDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg hidden z-50">
+            <div class="p-4 border-b">
+              <div class="font-semibold" id="userFullname">User</div>
+              <div class="text-sm text-gray-500" id="userUsername">@username</div>
+            </div>
+            <ul class="py-2">
+              <li><a href="profile.html" class="block px-4 py-2 hover:bg-gray-100">My Profile</a></li>
+              <li><button onclick="logout()" class="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Logout</button></li>
+            </ul>
+          </div>
+        </div>
+        <button onclick="window.location.href='upload.html'" class="relative w-11 h-11 flex items-center justify-center rounded-lg bg-[#C1D2AF] border border-[#6B8E23]/30 shadow transition transform hover:scale-105 hover:bg-[#AAB99A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D2AF]" title="Upload Recipe">
+          <i class="fa-solid fa-upload text-[22px] text-black"></i>
+        </button>
+      </div>
+      
+      <!-- Tablet Menu Overlay -->
+      <div id="tabletMenuOverlay" class="tablet-menu-overlay fixed inset-0 bg-black/50 z-40 hidden lg:hidden" onclick="closeMobileMenu()"></div>
+      
+      <!-- Tablet Menu -->
+      <div id="tabletMenu" class="tablet-menu fixed top-0 left-0 h-full w-80 bg-white shadow-lg z-50 overflow-y-auto">
+        <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-olive-green text-white">
+          <h2 class="text-xl font-bold">SavoryFlavors</h2>
+          <button onclick="closeMobileMenu()" class="p-2 rounded-full hover:bg-white/20">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        <div class="p-4">
+          <!-- Section 1: Main Menu -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 px-2">Main Menu</h3>
+            <div class="space-y-1">
+              <a href="#" onclick="showPage('cuisines'); closeMobileMenu();" class="block px-4 py-3 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-globe w-5 inline-block mr-3"></i> Cuisines
+              </a>
+              <a href="#" onclick="showPage('favourites'); closeMobileMenu();" class="block px-4 py-3 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-heart w-5 inline-block mr-3"></i> Favourites
+              </a>
+              <a href="/fitsavory" class="block px-4 py-3 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-apple-alt w-5 inline-block mr-3"></i> FitSavory
+              </a>
+            </div>
+          </div>
+          
+          <!-- Section 2: Categories -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 px-2">Categories</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="#" onclick="showCategory('breakfast'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-egg w-4 inline-block mr-2"></i> Breakfast
+              </a>
+              <a href="#" onclick="showCategory('lunch'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-hamburger w-4 inline-block mr-2"></i> Lunch
+              </a>
+              <a href="#" onclick="showCategory('dinner'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-utensils w-4 inline-block mr-2"></i> Dinner
+              </a>
+              <a href="#" onclick="showCategory('appetizers'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-cheese w-4 inline-block mr-2"></i> Appetizers
+              </a>
+              <a href="#" onclick="showCategory('salads'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-leaf w-4 inline-block mr-2"></i> Salads
+              </a>
+              <a href="#" onclick="showCategory('maincourse'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-drumstick-bite w-4 inline-block mr-2"></i> Main Course
+              </a>
+              <a href="#" onclick="showCategory('sidedishes'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-plate-wheat w-4 inline-block mr-2"></i> Side Dishes
+              </a>
+              <a href="#" onclick="showCategory('bakedgoods'); closeMobileMenu();" class="block px-4 py-2 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-bread-slice w-4 inline-block mr-2"></i> Baked Goods
+              </a>
+            </div>
+          </div>
+          
+          <!-- Section 3: Additional Links -->
+          <div class="pt-4 border-t border-gray-200">
+            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 px-2">More</h3>
+            <div class="space-y-1">
+              <a href="#" onclick="showPage('community'); closeMobileMenu();" class="block px-4 py-3 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-users w-5 inline-block mr-3"></i> Community
+              </a>
+              <a href="/upload" class="block px-4 py-3 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-upload w-5 inline-block mr-3"></i> Upload Recipe
+              </a>
+              <a href="#" onclick="scrollToAbout(); closeMobileMenu();" class="block px-4 py-3 rounded-lg hover:bg-[#C1D2AF]/30 text-gray-800 hover:text-green-700 transition-colors">
+                <i class="fas fa-info-circle w-5 inline-block mr-3"></i> About Us
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Guest Mode Indicator -->
+    <div id="guestIndicator" class="fixed bottom-4 right-4 bg-yellow-100 text-yellow-800 text-sm px-3 py-2 rounded-full shadow-md flex items-center z-40">
+      <i class="fas fa-user-clock mr-2"></i>
+      <span>Guest Mode - <a href="#" class="text-blue-600 hover:underline" onclick="showSignupModal()">Sign Up</a> to save recipes</span>
+    </div>
+  </header>
+  
+  <script>
+    // Check if user is logged in
+    const isLoggedIn = false; // Change to true for testing logged-in state
+    
+    // Show signup modal
+    function showSignupModal() {
+      const modal = document.getElementById('signupModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      return false;
+    }
+    
+    // Close signup modal
+    function closeSignupModal() {
+      const modal = document.getElementById('signupModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+    
+    // Handle protected actions
+    function requireAuth(action) {
+      if (!isLoggedIn) {
+        showSignupModal();
+        return false;
+      }
+      return true;
+    }
+    
+    // Update UI based on auth state
+    function updateUIForAuthState() {
+      const guestIndicator = document.getElementById('guestIndicator');
+      if (isLoggedIn && guestIndicator) {
+        guestIndicator.style.display = 'none';
+      } else if (guestIndicator) {
+        guestIndicator.style.display = 'flex';
+      }
+    }
+    
+    // Initialize auth state
+    document.addEventListener('DOMContentLoaded', function() {
+      updateUIForAuthState();
+      
+      // Handle signup form submission
+      const signupForm = document.getElementById('signupForm');
+      if (signupForm) {
+        signupForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          // In a real app, handle signup logic here
+          console.log('Signup submitted');
+          // For demo, just close the modal
+          closeSignupModal();
+        });
+      }
+      
+      // Add click handlers to protected elements
+      document.querySelectorAll('[data-protected]').forEach(element => {
+        element.addEventListener('click', function(e) {
+          if (!isLoggedIn) {
+            e.preventDefault();
+            e.stopPropagation();
+            showSignupModal();
+            return false;
+          }
+        });
+      });
+    });
+    
+    // Menu state
+    let isMenuOpen = false;
+    
+    // Close mobile menu function (kept for HTML onclick handlers)
+    function closeMobileMenu() {
+      const menu = document.getElementById('tabletMenu');
+      const overlay = document.getElementById('tabletMenuOverlay');
+      
+      if (!menu || !overlay) return;
+      
+      menu.style.transform = 'translateX(-100%)';
+      overlay.style.opacity = '0';
+      document.body.style.overflow = '';
+      isMenuOpen = false;
+      
+      // Hide after animation
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 300);
+    }
+    
+    // Initialize menu when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      const menu = document.getElementById('tabletMenu');
+      const overlay = document.getElementById('tabletMenuOverlay');
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      
+      if (!menu || !overlay || !menuBtn) return;
+      
+      // Initial setup
+      menu.style.transform = 'translateX(-100%)';
+      menu.style.display = 'block';
+      
+      // Toggle menu function
+      function toggleMenu() {
+        if (isMenuOpen) {
+          menu.style.transform = 'translateX(-100%)';
+          overlay.style.opacity = '0';
+          document.body.style.overflow = '';
+          isMenuOpen = false;
+          
+          // Hide after animation
+          setTimeout(() => {
+            overlay.style.display = 'none';
+          }, 300);
+        } else {
+          overlay.style.display = 'block';
+          menu.style.transform = 'translateX(0)';
+          overlay.style.opacity = '1';
+          document.body.style.overflow = 'hidden';
+          isMenuOpen = true;
+        }
+      }
+      
+      // Menu button click
+      menuBtn.onclick = function(e) {
+        e.stopPropagation();
+        toggleMenu();
+      };
+      
+      // Close button
+      const closeBtn = menu.querySelector('.close-btn');
+      if (closeBtn) {
+        closeBtn.onclick = toggleMenu;
+      }
+      
+      // Menu links
+      menu.querySelectorAll('a').forEach(link => {
+        link.onclick = toggleMenu;
+      });
+      
+      // Overlay click
+      overlay.onclick = toggleMenu;
+      
+      // Close on escape key
+      document.onkeydown = function(e) {
+        if (e.key === 'Escape' && isMenuOpen) {
+          toggleMenu();
+        }
+      };
+      
+      // Close on resize to desktop
+      window.onresize = function() {
+        if (window.innerWidth >= 1024 && isMenuOpen) {
+          toggleMenu();
+        }
+      };
+    });
+    
+    // Smooth scroll to top with custom easing
+    function scrollToTop() {
+      const startPosition = window.pageYOffset;
+      const distance = -startPosition;
+      const duration = 1000; // Increased duration for smoother animation
+      let start = null;
+      
+      // Custom easing function (easeInOutCubic)
+      function easeInOutCubic(t) {
+        return t < 0.5 
+          ? 4 * t * t * t 
+          : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;
+      }
+      
+      function step(timestamp) {
+        if (!start) start = timestamp;
+        const progress = timestamp - start;
+        const percentage = Math.min(progress / duration, 1);
+        const easedPercentage = easeInOutCubic(percentage);
+        
+        window.scrollTo(0, startPosition + distance * easedPercentage);
+        
+        if (progress < duration) {
+          window.requestAnimationFrame(step);
+        } else {
+          // Reset to home page if not already there after scroll completes
+          if (window.location.hash && window.location.hash !== '#home') {
+            window.history.pushState(null, '', '#');
+            showPage('home');
+          }
+        }
+      }
+      
+      window.requestAnimationFrame(step);
+      return false;
+    }
+    
+    // Debounce utility function
+    function debounce(func, wait) {
+      let timeout;
+      return function() {
+        const context = this;
+        const args = arguments;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(context, args), wait);
+      };
+    }
+  </script>
+
+  <!-- Main Content Container -->
+  <main class="w-full flex flex-col items-center mt-8" id="mainContent">
+    
+    <!-- Home Page -->
+    <div id="homePage" class="page-content w-full">
+      <!-- Featured Recipes Carousel -->
+      <section class="w-full relative" style="height: 80vh; min-height: 600px;">
+        <!-- Carousel Container -->
+        <div class="carousel-container">
+          <div id="featuredRecipes" class="flex transition-transform duration-500 ease-in-out">
+            <!-- Recipes will be loaded here dynamically -->
+          </div>
+          
+          <!-- Navigation Buttons -->
+          <button id="prevBtn" class="carousel-nav-btn prev" aria-label="Previous slide">
+            <i class="fas fa-chevron-left text-gray-700"></i>
+          </button>
+          <button id="nextBtn" class="carousel-nav-btn next" aria-label="Next slide">
+            <i class="fas fa-chevron-right text-gray-700"></i>
+          </button>
+          
+          <!-- Dots Navigation -->
+          <div class="absolute bottom-8 left-0 right-0 flex justify-center">
+            <div id="carouselDots" class="flex space-x-2" role="tablist" aria-label="Carousel navigation">
+              <!-- Dots will be added dynamically -->
+            </div>
+          </div>
+          <div id="carouselLiveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </section>
+
+      <!-- Categories Section -->
+      <section class="w-full max-w-6xl mx-auto px-4 mb-12">
+        <h3 class="text-3xl font-light text-center mb-8 text-olive-green">Browse by Category</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <button onclick="showCategory('breakfast')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🌅</div>
+            <h4 class="font-semibold text-olive-green">Breakfast</h4>
+            <p class="text-sm text-gray-600 mt-1">Start your day right</p>
+          </button>
+          <button onclick="showCategory('lunch')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🍽️</div>
+            <h4 class="font-semibold text-olive-green">Lunch</h4>
+            <p class="text-sm text-gray-600 mt-1">Midday delights</p>
+          </button>
+          <button onclick="showCategory('dinner')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🌙</div>
+            <h4 class="font-semibold text-olive-green">Dinner</h4>
+            <p class="text-sm text-gray-600 mt-1">Evening favorites</p>
+          </button>
+          <button onclick="showCategory('appetizers')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🥗</div>
+            <h4 class="font-semibold text-olive-green">Appetizers</h4>
+            <p class="text-sm text-gray-600 mt-1">Perfect starters</p>
+          </button>
+          <button onclick="showCategory('salads')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🥬</div>
+            <h4 class="font-semibold text-olive-green">Salads</h4>
+            <p class="text-sm text-gray-600 mt-1">Fresh & healthy</p>
+          </button>
+          <button onclick="showCategory('maincourse')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🍖</div>
+            <h4 class="font-semibold text-olive-green">Main Course</h4>
+            <p class="text-sm text-gray-600 mt-1">Hearty meals</p>
+          </button>
+          <button onclick="showCategory('sidedishes')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🥔</div>
+            <h4 class="font-semibold text-olive-green">Side Dishes</h4>
+            <p class="text-sm text-gray-600 mt-1">Perfect companions</p>
+          </button>
+          <button onclick="showCategory('bakedgoods')" class="category-card bg-recipe-card rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <div class="text-4xl mb-3">🍞</div>
+            <h4 class="font-semibold text-olive-green">Baked Goods</h4>
+            <p class="text-sm text-gray-600 mt-1">Sweet & savory</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- Featured Community Posts Section -->
+      <section class="w-full max-w-6xl mx-auto px-4 py-12">
+        <h3 class="text-3xl font-light text-center mb-8 text-olive-green">Featured Community Posts</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+            <div class="h-48 bg-gradient-to-br from-orange-200 to-orange-300 flex items-center justify-center">
+              <span class="text-6xl">🍕</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-semibold text-olive-green mb-2">Mediterranean Quinoa Bowl</h4>
+              <p class="text-gray-600 text-sm mb-3">Healthy and colorful bowl packed with fresh vegetables and protein.</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-olive-green rounded-full flex items-center justify-center text-white text-sm">S</div>
+                  <span class="ml-2 text-sm text-gray-600">Chef Sofia</span>
+                </div>
+                <div class="text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+            <div class="h-48 bg-gradient-to-br from-purple-200 to-purple-300 flex items-center justify-center">
+              <span class="text-6xl">🍰</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-semibold text-olive-green mb-2">Chocolate Lava Cake</h4>
+              <p class="text-gray-600 text-sm mb-3">Decadent dessert with molten chocolate center that melts in your mouth.</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-olive-green rounded-full flex items-center justify-center text-white text-sm">A</div>
+                  <span class="ml-2 text-sm text-gray-600">Chef Anna</span>
+                </div>
+                <div class="text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="text-center mt-8">
+          <button onclick="showPage('community')" class="px-6 py-3 bg-olive-green text-white rounded-full hover:bg-opacity-90 transition-all transform hover:scale-105">
+            View All Community Posts
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Cuisines Page -->
+    <div id="cuisinesPage" class="page-content hidden">
+      <h2 class="text-5xl font-light mb-6">World Cuisines</h2>
+      <section class="w-full max-w-6xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-recipe-card rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <h3 class="text-xl font-semibold text-olive-green mb-3">🍝 Italian Cuisine</h3>
+            <p class="text-gray-600">Authentic pasta, pizza, and Mediterranean flavors from Italy.</p>
+          </div>
+          <div class="bg-recipe-card rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <h3 class="text-xl font-semibold text-olive-green mb-3">🍜 Asian Cuisine</h3>
+            <p class="text-gray-600">Delicious dishes from China, Japan, Thailand, and more.</p>
+          </div>
+          <div class="bg-recipe-card rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <h3 class="text-xl font-semibold text-olive-green mb-3">🌮 Mexican Cuisine</h3>
+            <p class="text-gray-600">Spicy and flavorful traditional Mexican recipes.</p>
+          </div>
+          <div class="bg-recipe-card rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <h3 class="text-xl font-semibold text-olive-green mb-3">🥖 French Cuisine</h3>
+            <p class="text-gray-600">Elegant and sophisticated French culinary traditions.</p>
+          </div>
+          <div class="bg-recipe-card rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <h3 class="text-xl font-semibold text-olive-green mb-3">🍛 Indian Cuisine</h3>
+            <p class="text-gray-600">Rich spices and aromatic dishes from India.</p>
+          </div>
+          <div class="bg-recipe-card rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <h3 class="text-xl font-semibold text-olive-green mb-3">🥘 Mediterranean</h3>
+            <p class="text-gray-600">Healthy and fresh Mediterranean diet recipes.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Favourites Page -->
+    <div id="favouritesPage" class="page-content hidden">
+      <h2 class="text-5xl font-light mb-6">Your Favourites</h2>
+      <section class="w-full max-w-6xl">
+        <div class="bg-recipe-card rounded-3xl shadow-lg p-10 text-center">
+          <i class="fas fa-heart text-6xl text-red-400 mb-4"></i>
+          <h3 class="text-2xl font-semibold text-olive-green mb-4">No Favourites Yet</h3>
+          <p class="text-gray-600 text-lg">Start exploring recipes and save your favorites here!</p>
+          <button onclick="showPage('cuisines')" class="mt-6 px-6 py-3 bg-olive-green text-white rounded-full hover:bg-opacity-90 transition-all">
+            Explore Recipes
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Community Page -->
+    <div id="communityPage" class="page-content hidden">
+      <h2 class="text-5xl font-light mb-6">Community</h2>
+      <section class="w-full max-w-6xl">
+        <!-- Featured Post -->
+        <div class="mb-8">
+          <h3 class="text-2xl font-semibold text-olive-green mb-4 text-center">🌟 Featured Post of the Week</h3>
+          <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div class="h-64 bg-gradient-to-br from-orange-300 to-red-300 flex items-center justify-center">
+              <span class="text-8xl">🍕</span>
+            </div>
+            <div class="p-8">
+              <div class="flex items-center mb-4">
+                <div class="w-12 h-12 bg-olive-green rounded-full flex items-center justify-center text-white text-lg font-bold">M</div>
+                <div class="ml-4">
+                  <h4 class="font-bold text-olive-green">Chef Marco Rossi</h4>
+                  <p class="text-gray-500 text-sm">Master Pizza Chef • 2 days ago</p>
+                </div>
+                <div class="ml-auto text-yellow-500 text-xl">⭐⭐⭐⭐⭐</div>
+              </div>
+              
+              <h3 class="text-2xl font-bold text-olive-green mb-4">The Secret to Perfect Neapolitan Pizza Dough</h3>
+              <p class="text-gray-700 mb-4 leading-relaxed">
+                After 20 years of perfecting this recipe in Naples, I'm finally sharing my family's secret pizza dough technique. 
+                The key is in the fermentation process and the specific flour blend that creates that perfect chewy yet crispy texture.
+              </p>
+              
+              <div class="bg-gray-50 rounded-2xl p-6 mb-6">
+                <h5 class="font-semibold text-olive-green mb-3">Key Ingredients:</h5>
+                <ul class="text-gray-700 space-y-1">
+                  <li>• 500g Tipo 00 flour</li>
+                  <li>• 325ml lukewarm water</li>
+                  <li>• 10g sea salt</li>
+                  <li>• 3g active dry yeast</li>
+                  <li>• 2 tbsp extra virgin olive oil</li>
+                </ul>
+              </div>
+              
+              <div class="flex items-center justify-between border-t pt-4">
+                <div class="flex items-center space-x-6 text-gray-600">
+                  <span class="flex items-center"><i class="fas fa-heart mr-2"></i>1,247 likes</span>
+                  <span class="flex items-center"><i class="fas fa-comment mr-2"></i>89 comments</span>
+                  <span class="flex items-center"><i class="fas fa-share mr-2"></i>156 shares</span>
+                </div>
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100">
+                <button onclick="return requireAuth('viewRecipe') || showRecipe('recipe1')" class="bg-white/90 hover:bg-white text-green-800 font-semibold py-2 px-4 rounded-full transition-all transform hover:scale-105" data-protected>
+                  View Recipe
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+          <div class="bg-recipe-card rounded-2xl p-6 text-center">
+            <div class="text-3xl mb-2">👥</div>
+            <h4 class="font-semibold text-olive-green">Active Members</h4>
+            <p class="text-2xl font-bold text-gray-700">12,847</p>
+          </div>
+          <div class="bg-recipe-card rounded-2xl p-6 text-center">
+            <div class="text-3xl mb-2">📝</div>
+            <h4 class="font-semibold text-olive-green">Recipes Shared</h4>
+            <p class="text-2xl font-bold text-gray-700">3,256</p>
+          </div>
+          <div class="bg-recipe-card rounded-2xl p-6 text-center">
+            <div class="text-3xl mb-2">💬</div>
+            <h4 class="font-semibold text-olive-green">Discussions Today</h4>
+            <p class="text-2xl font-bold text-gray-700">127</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Category Pages -->
+    <div id="categoryPage" class="page-content hidden">
+      <h2 id="categoryTitle" class="text-5xl font-light mb-6">Category</h2>
+      <section class="w-full max-w-6xl">
+        <div id="categoryContent" class="bg-recipe-card rounded-3xl shadow-lg p-10 text-center">
+          <p class="text-gray-600 text-lg">Loading category content...</p>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- About Us Section -->
+  <section id="aboutUs" class="w-full bg-white py-16 mt-16">
+    <div class="max-w-6xl mx-auto px-8">
+      <h2 class="text-5xl font-light text-center mb-12 text-olive-green">About Us</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <h3 class="text-3xl font-semibold text-olive-green mb-6">Where Flavor Meets Community</h3>
+          <p class="text-gray-700 text-lg mb-6">
+            SavoryFlavors is more than just a recipe platform – it's a vibrant community of food enthusiasts, 
+            home cooks, and culinary adventurers who share a passion for creating and sharing delicious experiences.
+          </p>
+          <p class="text-gray-700 text-lg mb-6">
+            Our mission is to connect people through the universal language of food, providing a space where 
+            recipes become stories, ingredients become inspiration, and cooking becomes a celebration of culture and creativity.
+          </p>
+          <div class="flex items-center space-x-6">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-olive-green">10K+</div>
+              <div class="text-gray-600">Recipes</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-olive-green">50K+</div>
+              <div class="text-gray-600">Community Members</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-olive-green">100+</div>
+              <div class="text-gray-600">Countries</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-recipe-card rounded-3xl p-8 shadow-lg">
+          <h4 class="text-xl font-semibold text-olive-green mb-4">Our Values</h4>
+          <ul class="space-y-3">
+            <li class="flex items-center">
+              <i class="fas fa-heart text-red-400 mr-3"></i>
+              <span class="text-gray-700">Passion for authentic flavors</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-users text-blue-400 mr-3"></i>
+              <span class="text-gray-700">Building inclusive communities</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-leaf text-green-400 mr-3"></i>
+              <span class="text-gray-700">Promoting sustainable cooking</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-globe text-purple-400 mr-3"></i>
+              <span class="text-gray-700">Celebrating cultural diversity</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Check authentication on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      const isAuthenticated = localStorage.getItem('isAuthenticated');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      if (!isAuthenticated) {
+        window.location.href = '/';
+        return;
+      }
+      
+      // Update user info in header
+      if (user.fullname) {
+        document.getElementById('userFullname').textContent = user.fullname;
+        document.getElementById('userUsername').textContent = '@' + (user.username || 'user');
+      }
+    });
+
+    // Dropdown toggles
+    function toggleNotifDropdown() {
+      const desktop = document.getElementById('notifDropdown');
+      const mobile = document.getElementById('notifDropdownMobile');
+      // Prefer mobile if visible on small screens
+      const target = window.innerWidth < 768 && mobile ? mobile : desktop;
+      if (!target) return;
+      target.classList.toggle('hidden');
+      // Close profile dropdowns
+      const pd = document.getElementById('profileDropdown');
+      const pdm = document.getElementById('profileDropdownMobile');
+      if (pd) pd.classList.add('hidden');
+      if (pdm) pdm.classList.add('hidden');
+    }
+
+    function toggleProfileDropdown() {
+      const desktop = document.getElementById('profileDropdown');
+      const mobile = document.getElementById('profileDropdownMobile');
+      const target = window.innerWidth < 768 && mobile ? mobile : desktop;
+      if (!target) return;
+      target.classList.toggle('hidden');
+      const nd = document.getElementById('notifDropdown');
+      const ndm = document.getElementById('notifDropdownMobile');
+      if (nd) nd.classList.add('hidden');
+      if (ndm) ndm.classList.add('hidden');
+    }
+
+    // Category dropdown
+    document.getElementById('categoryBtn').addEventListener('click', function() {
+      const dropdown = document.getElementById('categoryDropdown');
+      dropdown.classList.toggle('hidden');
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+      const notifBtn = document.getElementById('notifBtn');
+      const notifDropdown = document.getElementById('notifDropdown');
+      const profileBtn = document.getElementById('profileBtn');
+      const profileDropdown = document.getElementById('profileDropdown');
+      const categoryBtn = document.getElementById('categoryBtn');
+      const categoryDropdown = document.getElementById('categoryDropdown');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      const notifBtnAll = [notifBtn, document.getElementById('notifBtnMobile')].filter(Boolean);
+      const notifDropdownAll = [notifDropdown, document.getElementById('notifDropdownMobile')].filter(Boolean);
+      if (!notifBtnAll.some(b=>b.contains(event.target)) && !notifDropdownAll.some(d=>d.contains(event.target))) {
+        notifDropdown.classList.add('hidden');
+        const ndm = document.getElementById('notifDropdownMobile');
+        if (ndm) ndm.classList.add('hidden');
+      }
+      const profileBtnAll = [profileBtn, document.getElementById('profileBtnMobile')].filter(Boolean);
+      const profileDropdownAll = [profileDropdown, document.getElementById('profileDropdownMobile')].filter(Boolean);
+      if (!profileBtnAll.some(b=>b.contains(event.target)) && !profileDropdownAll.some(d=>d.contains(event.target))) {
+        profileDropdown.classList.add('hidden');
+        const pdm = document.getElementById('profileDropdownMobile');
+        if (pdm) pdm.classList.add('hidden');
+      }
+      if (!categoryBtn.contains(event.target) && !categoryDropdown.contains(event.target)) {
+        categoryDropdown.classList.add('hidden');
+      }
+      if (mobileMenu && !mobileMenuBtn.contains(event.target) && !mobileMenu.contains(event.target)) {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Mobile menu toggle - unified function
+    function toggleMobileMenu(forceClose = false) {
+      if (window.innerWidth < 1024) {
+        if (forceClose) {
+          closeMobileMenu();
+        } else {
+          const menu = document.getElementById('tabletMenu');
+          if (menu && menu.classList.contains('open')) {
+            closeMobileMenu();
+          } else {
+            openMobileMenu();
+          }
+        }
+      }
+      // Remove any old mobile menu references
+      const oldMobileMenu = document.getElementById('mobileMenu');
+      if (oldMobileMenu) {
+        oldMobileMenu.classList.add('hidden');
+      }
+    }
+
+    // Close mobile menu on resize to desktop
+    window.addEventListener('resize', function() {
+      if (window.innerWidth >= 768) {
+        toggleMobileMenu(true);
+      }
+    });
+
+    // Single Page Navigation Functions
+    function showPage(pageName) {
+      // Hide all pages
+      document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.add('hidden');
+      });
+      
+      // Show the selected page
+      const page = document.getElementById(pageName + 'Page');
+      if (page) {
+        page.classList.remove('hidden');
+        // Smooth scroll to the top of the page
+        setTimeout(() => {
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+          });
+        }, 10);
+      }
+      
+      // Update active nav button
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#C1D2AF]', 'text-green-700');
+        if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(pageName)) {
+          btn.classList.add('bg-[#C1D2AF]', 'text-green-700');
+        }
+      });
+      
+      // Close any open dropdowns
+      document.getElementById('categoryDropdown').classList.add('hidden');
+      document.getElementById('notifDropdown').classList.add('hidden');
+      document.getElementById('profileDropdown').classList.add('hidden');
+    }
+    
+    // Add click event listeners to all nav links for smooth scrolling
+    document.addEventListener('DOMContentLoaded', function() {
+      // For main navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          // Update active state
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('bg-[#C1D2AF]', 'text-green-700'));
+          this.classList.add('bg-[#C1D2AF]', 'text-green-700');
+        });
+      });
+      
+      // For mobile navigation
+      const mobileMenuLinks = document.querySelectorAll('#mobileMenu a');
+      mobileMenuLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          const mobileMenu = document.getElementById('mobileMenu');
+          if (mobileMenu) {
+            mobileMenu.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    function showCategory(categoryName) {
+      // Hide all pages
+      document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.add('hidden');
+      });
+      
+      // Show category page
+      const categoryPage = document.getElementById('categoryPage');
+      const categoryTitle = document.getElementById('categoryTitle');
+      const categoryContent = document.getElementById('categoryContent');
+      
+      categoryPage.classList.remove('hidden');
+      
+      // Update title and content based on category
+      const categoryData = {
+        breakfast: {
+          title: '🌅 Breakfast Recipes',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Fluffy Pancakes</h4>
+                <p class="text-gray-600 text-sm">Classic American breakfast pancakes</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Avocado Toast</h4>
+                <p class="text-gray-600 text-sm">Healthy and delicious morning meal</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">French Toast</h4>
+                <p class="text-gray-600 text-sm">Sweet and crispy breakfast treat</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        lunch: {
+          title: '🍽️ Lunch Recipes',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Caesar Salad</h4>
+                <p class="text-gray-600 text-sm">Fresh and crispy lunch salad</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Grilled Sandwich</h4>
+                <p class="text-gray-600 text-sm">Perfect midday comfort food</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Soup & Bread</h4>
+                <p class="text-gray-600 text-sm">Warm and satisfying lunch combo</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        dinner: {
+          title: '🌙 Dinner Recipes',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Grilled Salmon</h4>
+                <p class="text-gray-600 text-sm">Healthy and flavorful dinner</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Beef Stir Fry</h4>
+                <p class="text-gray-600 text-sm">Quick and delicious Asian-inspired dish</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Pasta Carbonara</h4>
+                <p class="text-gray-600 text-sm">Classic Italian comfort food</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        appetizers: {
+          title: '🥗 Appetizers',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Bruschetta</h4>
+                <p class="text-gray-600 text-sm">Italian toasted bread with toppings</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Stuffed Mushrooms</h4>
+                <p class="text-gray-600 text-sm">Savory bite-sized appetizers</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Spinach Dip</h4>
+                <p class="text-gray-600 text-sm">Creamy party favorite</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        salads: {
+          title: '🥬 Fresh Salads',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Greek Salad</h4>
+                <p class="text-gray-600 text-sm">Mediterranean fresh vegetables</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Quinoa Salad</h4>
+                <p class="text-gray-600 text-sm">Healthy protein-packed salad</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Caprese Salad</h4>
+                <p class="text-gray-600 text-sm">Fresh mozzarella and tomatoes</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        maincourse: {
+          title: '🍖 Main Course',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Roasted Chicken</h4>
+                <p class="text-gray-600 text-sm">Classic Sunday dinner</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Beef Wellington</h4>
+                <p class="text-gray-600 text-sm">Elegant pastry-wrapped beef</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Seafood Paella</h4>
+                <p class="text-gray-600 text-sm">Spanish rice dish with seafood</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        sidedishes: {
+          title: '🥔 Side Dishes',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Garlic Mashed Potatoes</h4>
+                <p class="text-gray-600 text-sm">Creamy comfort side dish</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Roasted Vegetables</h4>
+                <p class="text-gray-600 text-sm">Healthy seasonal vegetables</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Rice Pilaf</h4>
+                <p class="text-gray-600 text-sm">Flavorful rice side dish</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        },
+        bakedgoods: {
+          title: '🍞 Baked Goods',
+          content: `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Chocolate Chip Cookies</h4>
+                <p class="text-gray-600 text-sm">Classic homemade cookies</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Banana Bread</h4>
+                <p class="text-gray-600 text-sm">Moist and delicious quick bread</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐</div>
+              </div>
+              <div class="bg-white rounded-lg p-6 shadow hover:shadow-lg transition-shadow">
+                <h4 class="font-semibold text-olive-green mb-2">Sourdough Bread</h4>
+                <p class="text-gray-600 text-sm">Artisan homemade bread</p>
+                <div class="mt-3 text-yellow-500">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          `
+        }
+      };
+      
+      const data = categoryData[categoryName];
+      if (data) {
+        categoryTitle.textContent = data.title;
+        categoryContent.innerHTML = data.content;
+      }
+      
+      // Close dropdown
+      document.getElementById('categoryDropdown').classList.add('hidden');
+    }
+
+    function scrollToAbout() {
+      document.getElementById('aboutUs').scrollIntoView({ 
+        behavior: 'smooth' 
+      });
+    }
+
+    // Show home page by default
+    function showHomePage() {
+      document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.add('hidden');
+      });
+      document.getElementById('homePage').classList.remove('hidden');
+    }
+
+    // Start auto-sliding
+    function startAutoSlide() {
+      // Clear any existing interval
+      if (slideInterval) clearInterval(slideInterval);
+      
+      // Set up new interval (change slide every 5 seconds)
+      slideInterval = setInterval(() => {
+        if (!document.hidden) { // Only slide if tab is active
+          nextSlide();
+        }
+      }, 5000);
+    }
+    
+    // Pause auto-sliding when user interacts with the carousel
+    function pauseAutoSlide() {
+      if (slideInterval) {
+        clearInterval(slideInterval);
+        slideInterval = null;
+      }
+    }
+    
+    // Load featured recipes on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize carousel
+      updateSlidesPerView();
+      initFeaturedRecipes();
+      
+      // Start auto-sliding
+      startAutoSlide();
+      
+      // Add event listeners for navigation
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      // Pause auto-slide on interaction
+      [prevBtn, nextBtn, document.getElementById('featuredRecipes')].forEach(element => {
+        if (element) {
+          element.addEventListener('mouseenter', pauseAutoSlide);
+          element.addEventListener('focus', pauseAutoSlide);
+          element.addEventListener('mouseleave', startAutoSlide);
+          element.addEventListener('blur', startAutoSlide);
+        }
+      });
+      
+      // Navigation
+      prevBtn.addEventListener('click', () => {
+        prevSlide();
+        pauseAutoSlide();
+      });
+      
+      nextBtn.addEventListener('click', () => {
+        nextSlide();
+        pauseAutoSlide();
+      });
+      
+      // Add keyboard navigation
+      document.addEventListener('keydown', function(e) {
+        // Only handle keyboard events if carousel is visible
+        if (document.getElementById('homePage').classList.contains('hidden')) return;
+        
+        switch(e.key) {
+          case 'ArrowLeft':
+            e.preventDefault();
+            prevSlide();
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            nextSlide();
+            break;
+          case 'Home':
+            e.preventDefault();
+            goToSlide(0);
+            break;
+          case 'End':
+            e.preventDefault();
+            const container = document.getElementById('featuredRecipes');
+            if (container) {
+              const maxSlide = Math.max(0, totalSlides - slidesPerView);
+              goToSlide(maxSlide);
+            }
+            break;
+        }
+      });
+      
+      // Add touch support
+      const touchCarousel = document.querySelector('#featuredRecipes');
+      let touchStartX = 0;
+      let touchEndX = 0;
+      
+      if (touchCarousel) {
+        touchCarousel.addEventListener('touchstart', function(e) {
+          touchStartX = e.changedTouches[0].screenX;
+        }, false);
+        
+        touchCarousel.addEventListener('touchend', function(e) {
+          touchEndX = e.changedTouches[0].screenX;
+          handleSwipe();
+        }, false);
+      }
+      
+      function handleSwipe() {
+        const swipeThreshold = 50; // Minimum distance to trigger swipe
+        const swipeDistance = touchStartX - touchEndX;
+        
+        if (swipeDistance > swipeThreshold) {
+          nextSlide(); // Swipe left - go to next slide
+        } else if (swipeDistance < -swipeThreshold) {
+          prevSlide(); // Swipe right - go to previous slide
+        }
+      }
+      
+      // Handle window resize
+      let resizeTimer;
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          updateSlidesPerView();
+          updateCarousel();
+        }, 250);
+      });
+      
+      // Set tabindex for better keyboard navigation
+      document.querySelectorAll('.carousel-tab').forEach((tab, index) => {
+        tab.setAttribute('tabindex', '0');
+        tab.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.click();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const nextTab = this.nextElementSibling || document.querySelector('.carousel-tab:first-child');
+            nextTab.focus();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prevTab = this.previousElementSibling || document.querySelector('.carousel-tab:last-child');
+            prevTab.focus();
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            document.querySelector('.carousel-tab:first-child').focus();
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            document.querySelector('.carousel-tab:last-child').focus();
+          }
+        });
+      });
+    });
+
+    // Initialize featured recipes
+    function initFeaturedRecipes() {
+      // Reset to first slide
+      currentSlide = 0;
+      
+      // Load recipes
+      loadFeaturedRecipes();
+      
+      // Update carousel position
+      updateCarousel();
+    }
+
+    // Carousel state
+    let currentSlide = 0;
+    let slidesPerView = 1; // Always show one slide at a time
+    let totalSlides = 0;
+    let isAnimating = false; // Prevent rapid clicking
+    let slideInterval; // For auto-sliding
+    let isInfinite = true; // Enable infinite scrolling
+    
+    // Update slides per view (always 1 for this carousel)
+    function updateSlidesPerView() {
+      slidesPerView = 1;
+    }
+    
+    // Update carousel position with infinite scroll support
+    function updateCarousel() {
+      const container = document.getElementById('featuredRecipes');
+      if (!container) return;
+      
+      const slideWidth = 100 / slidesPerView;
+      let offset = -currentSlide * slideWidth;
+      
+      // Handle infinite scroll
+      if (isInfinite && totalSlides > 0) {
+        // If we've gone past the end, wrap to the beginning
+        if (currentSlide >= totalSlides) {
+          currentSlide = 0;
+          offset = 0;
+        } 
+        // If we've gone before the beginning, wrap to the end
+        else if (currentSlide < 0) {
+          currentSlide = totalSlides - 1;
+          offset = -currentSlide * slideWidth;
+        }
+      }
+      
+      container.style.transform = `translateX(${offset}%)`;
+      
+      // Update active dot
+      const dots = document.querySelectorAll('.carousel-dot');
+      const activeDotIndex = Math.floor(currentSlide / slidesPerView);
+      
+      dots.forEach((dot, index) => {
+        const isActive = index === activeDotIndex;
+        dot.classList.toggle('active', isActive);
+        dot.setAttribute('aria-selected', isActive);
+        dot.setAttribute('tabindex', isActive ? '0' : '-1');
+        
+        // Update dot labels for screen readers
+        dot.setAttribute('aria-label', `Go to slide ${index + 1}`);
+      });
+      
+      // Update navigation button states
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const maxSlide = Math.max(0, totalSlides - slidesPerView);
+      
+      if (prevBtn) {
+        prevBtn.disabled = currentSlide === 0;
+        prevBtn.setAttribute('aria-disabled', currentSlide === 0);
+      }
+      
+      if (nextBtn) {
+        nextBtn.disabled = currentSlide >= maxSlide;
+        nextBtn.setAttribute('aria-disabled', currentSlide >= maxSlide);
+      }
+      
+      // Update ARIA live region for screen readers
+      const liveRegion = document.getElementById('carouselLiveRegion');
+      if (liveRegion) {
+        liveRegion.textContent = `Item ${currentSlide + 1} of ${totalSlides}`;
+      }
+    }
+    
+    // Go to specific slide with infinite scroll support
+    function goToSlide(index) {
+      const container = document.getElementById('featuredRecipes');
+      if (!container) return;
+      
+      if (isInfinite) {
+        // For infinite scroll, we'll handle wrapping in the updateCarousel function
+        currentSlide = index;
+      } else {
+        const maxSlide = Math.max(0, totalSlides - slidesPerView);
+        currentSlide = Math.max(0, Math.min(index, maxSlide));
+      }
+      updateCarousel();
+    }
+    
+    // Next slide
+    function nextSlide() {
+      if (isAnimating) return;
+      isAnimating = true;
+      
+      const container = document.getElementById('featuredRecipes');
+      if (!container) {
+        isAnimating = false;
+        return;
+      }
+      
+      currentSlide++;
+      
+      container.style.transition = 'transform 0.5s ease-in-out';
+      updateCarousel();
+      
+      // Reset animation flag after transition
+      setTimeout(() => {
+        isAnimating = false;
+      }, 500);
+    }
+    
+    // Previous slide
+    function prevSlide() {
+      if (isAnimating) return;
+      isAnimating = true;
+      
+      const container = document.getElementById('featuredRecipes');
+      if (!container) {
+        isAnimating = false;
+        return;
+      }
+      
+      const maxSlide = Math.max(0, totalSlides - slidesPerView);
+      currentSlide = (currentSlide - 1 + maxSlide + 1) % (maxSlide + 1);
+      
+      // Add smooth transition
+      container.style.transition = 'transform 0.3s ease-in-out';
+      updateCarousel();
+      
+      // Reset animation flag after transition
+      setTimeout(() => {
+        isAnimating = false;
+      }, 300);
+    }
+    
+    // Load featured recipes
+    async function loadFeaturedRecipes() {
+      const container = document.getElementById('featuredRecipes');
+      const dotsContainer = document.getElementById('carouselDots');
+      if (!container || !dotsContainer) return;
+      
+      // Set ARIA attributes for the carousel
+      container.setAttribute('role', 'region');
+      container.setAttribute('aria-roledescription', 'carousel');
+      container.setAttribute('aria-label', 'Featured recipes');
+      
+      // Show loading state
+      container.innerHTML = `
+        <div class="w-full flex-shrink-0 px-2">
+          <div class="bg-white rounded-2xl p-4 h-full flex items-center justify-center">
+            <div class="animate-pulse flex space-x-4 w-full">
+              <div class="flex-1 space-y-4 py-1">
+                <div class="h-48 bg-gray-200 rounded"></div>
+                <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Reset carousel state
+      currentSlide = 0;
+      updateSlidesPerView();
+      
+      try {
+        // In a real app, this would be an API call
+        // const response = await fetch(`/api/recipes/featured?sort=${sortBy}`);
+        // const recipes = await response.json();
+        
+        // Featured recipes data with demo image
+        const recipes = [
+          { id: 1, title: 'SavoryFlavors Special Pasta', image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=1280&h=720&auto=format&fit=crop&q=80', likes: 342, saves: 210, views: 1500, author: 'Chef Savory', prepTime: '25 mins', cookTime: '20 mins' },
+          { id: 2, title: 'Creamy Garlic Butter Chicken', image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=1280&h=720&auto=format&fit=crop&q=80', likes: 215, saves: 145, views: 1870, author: 'Chef John', prepTime: '15 mins', cookTime: '25 mins' },
+          { id: 3, title: 'Vegetable Stir Fry', image: 'https://images.unsplash.com/photo-1626700051185-680a8a6162e7?w=1280&h=720&auto=format&fit=crop&q=80', likes: 98, saves: 67, views: 980, author: 'Chef Lisa', prepTime: '15 mins', cookTime: '10 mins' },
+          { id: 4, title: 'Homemade Pizza Dough', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1280&h=720&auto=format&fit=crop&q=80', likes: 342, saves: 210, views: 1500, author: 'Pizza Master', prepTime: '30 mins', cookTime: '20 mins' },
+          { id: 5, title: 'Chocolate Lava Cake', image: 'https://images.unsplash.com/photo-1571115173804-d311472de11a?w=1280&h=720&auto=format&fit=crop&q=80', likes: 298, saves: 187, views: 1650, author: 'Dessert Queen', prepTime: '20 mins', cookTime: '12 mins' },
+          { id: 6, title: 'Beef Wellington', image: 'https://images.unsplash.com/photo-1574895785315-6e16aad34cef?w=1280&h=720&auto=format&fit=crop&q=80', likes: 276, saves: 165, views: 1420, author: 'Gordon R.', prepTime: '40 mins', cookTime: '45 mins' }
+        ];
+        totalSlides = recipes.length;
+        
+        // Render recipes
+        container.innerHTML = recipes.map(recipe => `
+          <div class="flex-shrink-0 w-full h-full transition-transform duration-300" 
+               style="width: 100%; height: 100%"
+               role="group"
+               aria-roledescription="slide"
+               aria-label="${recipe.title}"
+               id="carousel-item-${index}"
+               aria-current="${index === 0 ? 'true' : 'false'}">
+            <div class="relative w-full h-full overflow-hidden">
+              <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-full object-cover absolute inset-0 z-0" loading="lazy">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent z-10"></div>
+              <div class="relative z-20 h-full flex flex-col">
+                <div class="flex-1 flex items-center justify-center p-8">
+                  <div class="text-center max-w-4xl mx-auto text-white">
+                    <h2 class="text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg">${recipe.title}</h2>
+                    <p class="text-2xl mb-8 drop-shadow-md text-white/90">By ${recipe.author}</p>
+                    <div class="flex justify-center gap-8 text-xl mb-8">
+                      <span class="flex items-center bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full">
+                        <i class="far fa-clock mr-2"></i> ${recipe.prepTime}
+                      </span>
+                      <span class="flex items-center bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full">
+                        <i class="fas fa-fire mr-2"></i> ${recipe.cookTime}
+                      </span>
+                    </div>
+                    <button onclick="showRecipeDetails(${recipe.id})" 
+                            class="mt-4 px-10 py-4 bg-white text-gray-800 text-lg rounded-full font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg">
+                      View Full Recipe <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="p-8 flex justify-between items-center">
+                  <div class="flex items-center space-x-6 text-white/80">
+                    <span class="flex items-center">
+                      <i class="far fa-eye mr-2"></i> ${recipe.views} views
+                    </span>
+                    <span class="flex items-center">
+                      <i class="far fa-heart mr-2"></i> ${recipe.likes} likes
+                    </span>
+                    <span class="flex items-center">
+                      <i class="far fa-bookmark mr-2"></i> ${recipe.saves} saves
+                    </span>
+                  </div>
+                  <button onclick="return requireAuth('favorite') || toggleFavorite(${recipe.id}, this)" 
+                          class="p-4 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-all hover:scale-110"
+                          data-protected
+                          aria-label="Add to favorites">
+                    <i class="far fa-heart text-2xl"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+        `).join('');
+        
+        // Update dots navigation
+        const totalDots = Math.ceil(recipes.length / slidesPerView);
+        dotsContainer.innerHTML = Array.from({ length: totalDots }, (_, i) => {
+          const isActive = i === 0;
+          return `
+            <button 
+              class="carousel-dot w-3 h-3 rounded-full mx-1 ${isActive ? 'active' : ''}" 
+              role="tab"
+              aria-selected="${isActive}"
+              aria-controls="carousel-item-${i}"
+              id="carousel-tab-${i}"
+              tabindex="${isActive ? '0' : '-1'}"
+              onclick="goToSlide(${i * slidesPerView})"
+              onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }"
+            >
+              <span class="sr-only">Go to slide ${i + 1}</span>
+            </button>`;
+        }).join('');
+        
+        // Update carousel
+        updateCarousel();
+        
+      } catch (error) {
+        console.error('Error loading featured recipes:', error);
+        container.innerHTML = `
+          <div class="w-full text-center py-12 col-span-3">
+            <div class="text-red-500 mb-2">
+              <i class="fas fa-exclamation-circle text-4xl"></i>
+            </div>
+            <p class="text-gray-600">Failed to load recipes. Please try again later.</p>
+            <button onclick="loadFeaturedRecipes('${sortBy}')" class="mt-4 px-4 py-2 bg-green-100 text-green-700 rounded-full hover:bg-green-200 transition-colors">
+              Retry
+            </button>
+          </div>
+        `;
+        dotsContainer.innerHTML = '';
+      }
+    }
+
+    // Toggle favorite status
+    function toggleFavorite(recipeId, button) {
+      const icon = button.querySelector('i');
+      const isFavorite = icon.classList.contains('fas');
+      
+      // Toggle icon
+      if (isFavorite) {
+        icon.classList.remove('fas', 'text-red-500');
+        icon.classList.add('far');
+      } else {
+        icon.classList.remove('far');
+        icon.classList.add('fas', 'text-red-500');
+      }
+      
+      // In a real app, update the favorite status via API
+      // fetch(`/api/recipes/${recipeId}/favorite`, { method: isFavorite ? 'DELETE' : 'POST' });
+      
+      return false;
+    }
+
+    // Brand title click handler - redirect to main page
+    document.getElementById('brandTitle').addEventListener('click', function(e) {
+      e.preventDefault();
+      window.location.href = '/main.html';
+    });
+
+    function showRecipe(recipeId) {
+      if (!requireAuth('viewRecipe')) return false;
+      // This would load the recipe details in a real app
+      console.log('Showing recipe:', recipeId);
+      // For demo, just show the recipe section
+      document.getElementById('recipeDetail').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return false;
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('user');
+      localStorage.removeItem('isAuthenticated');
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

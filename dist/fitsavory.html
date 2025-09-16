@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FitSavory - Your Nutrition Companion</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Kalam:wght@400;700&family=Merienda:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6B8E23;      /* Olive Green */
+      --primary-dark: #556B2F;  /* Darker Olive Green */
+      --secondary: #AAB99A;    /* Light Green */
+      --accent: #9ACD32;       /* Matte Green */
+      --light: #F8F9FA;
+      --dark: #212529;
+      --gray: #6C757D;
+      --recipe-card: #C1D2AF;  /* Light Green Background */
+      --page-bg: #AAB99A;     /* Page Background */
+    }
+    
+    html { scroll-behavior: smooth; }
+    .bg-mainpage-bg { background-color: #AAB99A; }
+    .bg-recipe-card { background-color: #C1D2AF; }
+    .recipe-card { background-color: #6B8E23; }
+    .bg-olive-green { background-color: #808000; }
+    .bg-matte-green { background-color: #9ACD32; }
+    .text-matte-green { color: #556B2F; }
+    .text-olive-green { color: #6B8E23; }
+    .title-font { font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0.2px; }
+    h1, h2, h3, h4, h5, h6, .font-title { font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .hover-cursive:hover { font-family: 'Kalam', cursive; }
+    .fitsavory-hover:hover { font-family: 'Merienda', cursive; font-weight: 700; }
+    .hover-scale-200 { transition: transform 200ms ease-out; transform-origin: center; }
+    .hover-scale-200:hover { transform: scale(2); }
+    
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--page-bg);
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: 70px;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .nav-link {
+      color: var(--primary);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      transition: all 0.2s;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+      color: white;
+      background-color: var(--primary);
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      font-weight: 600;
+      padding: 0.5rem 1.5rem;
+      border-radius: 9999px;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+    }
+    
+    .macro-bar {
+      height: 8px;
+      border-radius: 4px;
+      transition: width 0.5s ease-in-out;
+    }
+    
+    /* Nutrition progress bar colors */
+    .protein-bar { background-color: #4CAF50; }
+    .carbs-bar { background-color: #2196F3; }
+    .fat-bar { background-color: #FFC107; }
+    
+    .page-section {
+      display: none;
+    }
+    
+    .page-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+  <body class="bg-mainpage-bg min-h-screen flex flex-col items-center">
+  <!-- Header/Navbar -->
+  <!-- Header -->
+  <header class="w-full flex justify-center bg-mainpage-bg py-3 sticky top-0 z-50">
+    <div class="bg-white rounded-xl shadow flex items-center w-full max-w-screen-2xl px-3 sm:px-4 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3 sm:py-4 relative">
+      <!-- Mobile & Tablet: Hamburger menu (left side) -->
+      <div class="flex items-center">
+        <button id="mobileMenuBtn" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg bg-white border border-[#6B8E23]/30 shadow transition transform hover:scale-105" 
+                aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-bars text-[22px] text-black"></i>
+        </button>
+        <!-- Tablet Menu Title (visible only on tablet) -->
+        <span id="tabletMenuTitle" class="ml-3 text-gray-700 font-medium hidden md:block lg:hidden">Menu</span>
+      </div>
+      
+      <!-- Logo -->
+      <a id="brandTitle" href="main.html" class="ml-1 sm:ml-2 title-font text-lg sm:text-xl md:text-2xl font-bold text-olive-green hover-cursive cursor-pointer transition-transform duration-200 hover:scale-105 antialiased px-1.5 sm:px-2.5 py-0.5 rounded shrink-0" title="Go to top" onclick="scrollToTop(); return false;">FitSavory</a>
+      
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center space-x-1">
+        <a href="#dashboard" class="nav-link active" data-page="dashboard">
+          <i class="fas fa-home mr-1"></i> Dashboard
+        </a>
+        <a href="#meal-tracking" class="nav-link" data-page="meal-tracking">
+          <i class="fas fa-utensils mr-1"></i> Meal Tracking
+        </a>
+        <a href="#diet-plans" class="nav-link" data-page="diet-plans">
+          <i class="fas fa-calendar-check mr-1"></i> Diet Plans
+        </a>
+        <a href="#upload" class="nav-link" data-page="upload">
+          <i class="fas fa-cloud-upload-alt mr-1"></i> Upload
+        </a>
+        <a href="#food" class="nav-link" data-page="food">
+          <i class="fas fa-database mr-1"></i> Food
+        </a>
+      </nav>
+      
+      <!-- Right side -->
+      <div class="flex items-center space-x-4">
+        <button class="p-2 text-gray-600 hover:text-primary">
+          <i class="fas fa-bell text-xl"></i>
+        </button>
+      </div>
+      
+      <!-- Mobile menu button -->
+      <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-primary focus:outline-none">
+        <i class="fas fa-bars text-2xl"></i>
+      </button>
+    </div>
+    
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+      <div class="px-4 py-3 space-y-2">
+        <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50" data-page="dashboard" onclick="event.preventDefault(); showPage('dashboard');">
+          <i class="fas fa-home w-5 inline-block mr-2"></i> Dashboard
+        </a>
+        <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50" data-page="meal-tracking" onclick="event.preventDefault(); showPage('meal-tracking');">
+          <i class="fas fa-utensils w-5 inline-block mr-2"></i> Meal Tracking
+        </a>
+        <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50" data-page="diet-plans" onclick="event.preventDefault(); showPage('diet-plans');">
+          <i class="fas fa-calendar-check w-5 inline-block mr-2"></i> Diet Plans
+        </a>
+        <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50" data-page="upload" onclick="event.preventDefault(); showPage('upload');">
+          <i class="fas fa-cloud-upload-alt w-5 inline-block mr-2"></i> Upload
+        </a>
+        <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50" data-page="food" onclick="event.preventDefault(); showPage('food');">
+          <i class="fas fa-database w-5 inline-block mr-2"></i> Food
+        </a>
+        <a href="profile.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">
+          <i class="fas fa-user w-5 inline-block mr-2"></i> Profile
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <!-- Main Content -->
+  <main class="w-full flex flex-col items-center mt-8" id="mainContent">
+    <div class="w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="page-section active">
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Nutrition Dashboard</h1>
+        <div class="flex items-center space-x-2">
+          <button class="px-3 py-1 text-sm bg-gray-100 rounded-md hover:bg-gray-200" onclick="return requireAuth('navigateDate')">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <span class="font-medium">Today, September 16</span>
+          <button class="px-3 py-1 text-sm bg-gray-100 rounded-md hover:bg-gray-200" onclick="return requireAuth('navigateDate')">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Daily Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <!-- Calories -->
+        <div class="card p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-medium text-gray-600">Calories</h3>
+            <span class="text-sm text-gray-500">1,450 / 2,000</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: 72.5%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>0</span>
+            <span>2,000</span>
+          </div>
+        </div>
+        
+        <!-- Protein -->
+        <div class="card p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-medium text-gray-600">Protein</h3>
+            <span class="text-sm text-gray-500">85g / 150g</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div class="bg-green-500 h-2.5 rounded-full" style="width: 56.6%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>0g</span>
+            <span>150g</span>
+          </div>
+        </div>
+        
+        <!-- Carbs -->
+        <div class="card p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-medium text-gray-600">Carbs</h3>
+            <span class="text-sm text-gray-500">125g / 200g</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 62.5%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>0g</span>
+            <span>200g</span>
+          </div>
+        </div>
+        
+        <!-- Fat -->
+        <div class="card p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-medium text-gray-600">Fat</h3>
+            <span class="text-sm text-gray-500">45g / 65g</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div class="bg-red-500 h-2.5 rounded-full" style="width: 69.2%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>0g</span>
+            <span>65g</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Weekly Overview & Macros -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- Weekly Overview -->
+        <div class="lg:col-span-2 card p-4">
+          <h3 class="font-bold text-lg mb-4">Weekly Overview</h3>
+          <div class="h-64">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+        
+        <!-- Macros Distribution -->
+        <div class="card p-4">
+          <h3 class="font-bold text-lg mb-4">Macros Distribution</h3>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="macroChart" width="200" height="200"></canvas>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex items-center">
+              <div class="w-3 h-3 rounded-full bg-blue-500 mr-2"></div>
+              <span class="text-sm">Protein: 85g (34%)</span>
+            </div>
+            <div class="flex items-center">
+              <div class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+              <span class="text-sm">Carbs: 125g (50%)</span>
+            </div>
+            <div class="flex items-center">
+              <div class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+              <span class="text-sm">Fat: 45g (16%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Today's Meals -->
+      <div class="card p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-lg">Today's Meals</h3>
+          <button class="text-primary text-sm font-medium" onclick="return requireAuth('addFood')">+ Add Food</button>
+        </div>
+        
+        <!-- Breakfast -->
+        <div class="mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-medium text-gray-700">Breakfast</h4>
+            <span class="text-sm text-gray-500">420 cal</span>
+          </div>
+          <div class="pl-4 border-l-2 border-gray-200">
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <div>
+                <p class="text-sm">Oatmeal with Banana</p>
+                <p class="text-xs text-gray-500">1 serving</p>
+              </div>
+              <span class="text-sm">300 cal</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <div>
+                <p class="text-sm">Scrambled Eggs</p>
+                <p class="text-xs text-gray-500">2 large eggs</p>
+              </div>
+              <div class="flex items-center">
+                <span class="text-sm mr-3">120 cal</span>
+                <button class="text-red-500 hover:text-red-700" onclick="return requireAuth('removeFood')">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Lunch -->
+        <div class="mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-medium text-gray-700">Lunch</h4>
+            <span class="text-sm text-gray-500">580 cal</span>
+          </div>
+          <div class="pl-4 border-l-2 border-gray-200">
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <div>
+                <p class="text-sm">Grilled Chicken Salad</p>
+                <p class="text-xs text-gray-500">1 serving</p>
+              </div>
+              <span class="text-sm">450 cal</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <div>
+                <p class="text-sm">Whole Wheat Bread</p>
+                <p class="text-xs text-gray-500">2 slices</p>
+              </div>
+              <span class="text-sm">130 cal</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Snacks -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-medium text-gray-700">Snacks</h4>
+            <span class="text-sm text-gray-500">450 cal</span>
+          </div>
+          <div class="pl-4 border-l-2 border-gray-200">
+            <div class="flex justify-between py-2">
+              <div>
+                <p class="text-sm">Protein Shake</p>
+                <p class="text-xs text-gray-500">1 serving</p>
+              </div>
+              <span class="text-sm">200 cal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Close the dashboard section -->
+      </section>
+      
+      <!-- Meal Tracking Section (Hidden by default) -->
+      <section id="meal-tracking" class="page-section">
+        <h2 class="text-2xl font-bold mb-4">Meal Tracking</h2>
+        <!-- Meal tracking content will go here -->
+      </section>
+      
+      <!-- Other sections (Diet Plans, Upload, Food) will go here -->
+      <section id="diet-plans" class="page-section">
+        <h2 class="text-2xl font-bold mb-4">Diet Plans</h2>
+        <!-- Diet plans content will go here -->
+      </section>
+      
+      <section id="upload" class="page-section">
+        <h2 class="text-2xl font-bold mb-4">Upload Recipe</h2>
+        <!-- Upload form will go here -->
+      </section>
+      
+      <section id="food" class="page-section">
+        <h2 class="text-2xl font-bold mb-4">Food Database</h2>
+        <!-- Food database content will go here -->
+      </section>
+    </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full bg-white mt-auto py-8 border-t border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-4 md:mb-0">
+          <a href="#" class="text-xl font-bold text-primary">FitSavory</a>
+          <p class="text-gray-600 text-sm mt-1">Your personal nutrition companion</p>
+        </div>
+        <div class="text-sm text-gray-500">
+          &copy; 2023 FitSavory. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
+  
+  <!-- Signup Modal -->
+  <div id="signupModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-gray-800">Create an Account</h3>
+        <button onclick="closeSignupModal()" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <p class="text-gray-600 mb-4">Sign up to save your progress, track your nutrition, and access all features.</p>
+      <form id="signupForm" class="space-y-4">
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" id="email" required 
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input type="password" id="password" required 
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+        </div>
+        <button type="submit" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-opacity-90 transition">
+          Create Account
+        </button>
+      </form>
+      <p class="text-sm text-gray-600 mt-4">Already have an account? 
+        <a href="#" class="text-primary hover:underline">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Check if user is logged in (in a real app, this would check your auth state)
+    const isLoggedIn = false; // Change to true for testing logged-in state
+    
+    // Show signup modal
+    function showSignupModal() {
+      document.getElementById('signupModal').classList.remove('hidden');
+    }
+    
+    // Close signup modal
+    function closeSignupModal() {
+      document.getElementById('signupModal').classList.add('hidden');
+    }
+    
+    // Handle protected actions
+    function requireAuth(action) {
+      if (!isLoggedIn) {
+        showSignupModal();
+        return false;
+      }
+      return true;
+    }
+
+    // Initialize charts when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      // Weekly Chart
+      const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+      const weeklyChart = new Chart(weeklyCtx, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Calories',
+            data: [1800, 1950, 2100, 2000, 2200, 1900, 1700],
+            borderColor: '#00A5E3',
+            backgroundColor: 'rgba(0, 165, 227, 0.1)',
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+
+      // Macros Chart
+      const macroCtx = document.getElementById('macroChart').getContext('2d');
+      const macroChart = new Chart(macroCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Protein', 'Carbs', 'Fat'],
+          datasets: [{
+            data: [34, 50, 16],
+            backgroundColor: ['#00A5E3', '#FFC107', '#F44336'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: '70%',
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+
+      // Navigation between sections
+      const navLinks = document.querySelectorAll('.nav-link, #mobileMenu a');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('data-page') || this.getAttribute('href').substring(1);
+          showPage(targetId);
+        });
+      });
+
+      // Mobile menu toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', function() {
+          mobileMenu.classList.toggle('hidden');
+        });
+      }
+
+      // Function to show a specific page with smooth scroll
+      function showPage(pageId) {
+        // Hide all sections
+        document.querySelectorAll('.page-section').forEach(section => {
+          section.classList.remove('active');
+        });
+        
+        // Show the selected section
+        const activeSection = document.getElementById(pageId);
+        if (activeSection) {
+          activeSection.classList.add('active');
+          // Smooth scroll to the top of the section
+          setTimeout(() => {
+            window.scrollTo({
+              top: activeSection.offsetTop - 20, // 20px offset from top
+              behavior: 'smooth'
+            });
+          }, 10);
+        }
+        
+        // Update active nav link
+        document.querySelectorAll('.nav-link').forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('data-page') === pageId) {
+            link.classList.add('active');
+          }
+        });
+        
+        // Close mobile menu if open
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileMenu && mobileMenu.classList.contains('block')) {
+          mobileMenu.classList.remove('block');
+          mobileMenu.classList.add('hidden');
+          document.body.classList.remove('overflow-hidden');
+        }
+      }
+    }); // Close DOMContentLoaded
+
+    // Logout function
+    function logout() {
+      // Add your logout logic here
+      console.log('Logging out...');
+      // window.location.href = '/logout';
+    }
+  </script>
+
+  <script>
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      
+      btn.setAttribute('aria-expanded', !isExpanded);
+      menu.classList.toggle('hidden');
+    }
+
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      if (mobileMenu && !mobileMenuBtn.contains(event.target) && !mobileMenu.contains(event.target)) {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Logout function
+    function logout() {
+      // Add your logout logic here
+      alert('Logging out...');
+      // window.location.href = 'login.html';
+    }
+
+    // Close mobile menu on resize to desktop
+    window.addEventListener('resize', function() {
+      if (window.innerWidth >= 768) {
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+          mobileMenu.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

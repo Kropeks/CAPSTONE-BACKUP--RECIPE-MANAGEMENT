@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - SavoryFlavors</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6B8E23;
+      --primary-dark: #556B2F;
+      --secondary: #AAB99A;
+      --accent: #9ACD32;
+      --light: #F8F9FA;
+      --dark: #212529;
+      --gray: #6C757D;
+    }
+    .sidebar {
+      width: 250px;
+      transition: all 0.3s;
+    }
+    .sidebar.collapsed {
+      width: 70px;
+    }
+    .main-content {
+      margin-left: 250px;
+      transition: all 0.3s;
+    }
+    .main-content.expanded {
+      margin-left: 70px;
+    }
+    .active-nav {
+      background-color: rgba(107, 142, 35, 0.1);
+      border-left: 4px solid var(--primary);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar bg-white shadow-md h-full fixed">
+      <div class="p-4 border-b border-gray-200">
+        <h1 class="text-xl font-bold text-gray-800">Admin Panel</h1>
+      </div>
+      <nav class="mt-6">
+        <div>
+          <a href="#dashboard" class="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 active-nav">
+            <i class="fas fa-tachometer-alt w-6 text-center"></i>
+            <span class="ml-3">Dashboard</span>
+          </a>
+          <a href="#analytics" class="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100">
+            <i class="fas fa-chart-line w-6 text-center"></i>
+            <span class="ml-3">Analytics</span>
+          </a>
+          <a href="#recipes" class="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100">
+            <i class="fas fa-utensils w-6 text-center"></i>
+            <span class="ml-3">Manage Recipes</span>
+          </a>
+          <a href="#accounts" class="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100">
+            <i class="fas fa-users w-6 text-center"></i>
+            <span class="ml-3">Manage Accounts</span>
+          </a>
+          <a href="#subscriptions" class="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100">
+            <i class="fas fa-credit-card w-6 text-center"></i>
+            <span class="ml-3">Subscriptions</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content flex-1 flex flex-col overflow-hidden">
+      <!-- Top Navigation -->
+      <header class="bg-white shadow-sm z-10">
+        <div class="flex items-center justify-between px-6 py-4">
+          <div class="flex items-center">
+            <button id="sidebarToggle" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+            <h2 class="ml-4 text-xl font-semibold text-gray-800">Dashboard</h2>
+          </div>
+          <div class="flex items-center space-x-4">
+            <button class="text-gray-500 hover:text-gray-700">
+              <i class="fas fa-bell text-xl"></i>
+            </button>
+            <div class="relative">
+              <button id="userMenuButton" class="flex items-center space-x-2 focus:outline-none">
+                <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                  <i class="fas fa-user text-gray-600"></i>
+                </div>
+                <span class="text-sm font-medium text-gray-700">Admin</span>
+                <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+              </button>
+              <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                <a href="profile.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Your Profile</a>
+                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100" onclick="logout()">Sign out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 overflow-y-auto p-6">
+        <!-- Dashboard Content -->
+        <div id="dashboardContent">
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                  <i class="fas fa-users"></i>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Total Users</p>
+                  <p class="text-2xl font-semibold text-gray-800">1,234</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+              <div class="flex items-center">
+                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                  <i class="fas fa-utensils"></i>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Total Recipes</p>
+                  <p class="text-2xl font-semibold text-gray-800">5,678</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+              <div class="flex items-center">
+                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                  <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Active Subscriptions</p>
+                  <p class="text-2xl font-semibold text-gray-800">890</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+              <div class="flex items-center">
+                <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                  <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Monthly Visitors</p>
+                  <p class="text-2xl font-semibold text-gray-800">45.6K</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h3 class="text-lg font-semibold mb-4">User Growth</h3>
+              <canvas id="userGrowthChart" height="300"></canvas>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h3 class="text-lg font-semibold mb-4">Traffic Sources</h3>
+              <canvas id="trafficSourcesChart" height="300"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-6 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">Recent Activity</h3>
+            </div>
+            <div class="divide-y divide-gray-200">
+              <div class="p-4 hover:bg-gray-50">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0">
+                    <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                      <i class="fas fa-user-plus text-blue-600"></i>
+                    </div>
+                  </div>
+                  <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-900">New user registered</p>
+                    <p class="text-sm text-gray-500">John Doe just signed up</p>
+                  </div>
+                  <div class="ml-auto text-sm text-gray-500">5 min ago</div>
+                </div>
+              </div>
+              <!-- More activity items... -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Other sections will be loaded here dynamically -->
+        <div id="dynamicContent"></div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Toggle sidebar
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+      document.querySelector('.main-content').classList.toggle('expanded');
+    });
+
+    // Toggle user menu
+    document.getElementById('userMenuButton').addEventListener('click', function() {
+      document.getElementById('userMenu').classList.toggle('hidden');
+    });
+
+    // Close user menu when clicking outside
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('#userMenuButton') && !event.target.closest('#userMenu')) {
+        document.getElementById('userMenu').classList.add('hidden');
+      }
+    });
+
+    // Navigation
+    document.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('nav a').forEach(l => l.classList.remove('active-nav'));
+        this.classList.add('active-nav');
+        
+        const section = this.getAttribute('href').substring(1);
+        // Here you would load the appropriate content for the section
+        console.log('Loading section:', section);
+      });
+    });
+
+    // Initialize charts
+    document.addEventListener('DOMContentLoaded', function() {
+      // User Growth Chart
+      const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+      new Chart(userGrowthCtx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+          datasets: [{
+            label: 'New Users',
+            data: [65, 59, 80, 81, 56, 55, 40],
+            borderColor: 'rgb(75, 192, 192)',
+            tension: 0.1,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+
+      // Traffic Sources Chart
+      const trafficSourcesCtx = document.getElementById('trafficSourcesChart').getContext('2d');
+      new Chart(trafficSourcesCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Direct', 'Social', 'Referral', 'Organic'],
+          datasets: [{
+            data: [30, 20, 25, 25],
+            backgroundColor: [
+              'rgba(75, 192, 192, 0.6)',
+              'rgba(255, 159, 64, 0.6)',
+              'rgba(54, 162, 235, 0.6)',
+              'rgba(153, 102, 255, 0.6)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right'
+            }
+          }
+        }
+      });
+    });
+
+    function logout() {
+      // Implement logout functionality
+      console.log('Logging out...');
+      // Redirect to login page
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

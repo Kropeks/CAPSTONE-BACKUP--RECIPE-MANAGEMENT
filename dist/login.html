@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SavoryFeeds - Where Flavor Meets Community</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    .bg-mainpage-bg { background-color: #AAB99A; }
+    .bg-recipe-card { background-color: #C1D2AF; }
+    .recipe-card { background-color: #6B8E23; }
+    .bg-olive-green { background-color: #808000; }
+    .bg-matte-green { background-color: #9ACD32; }
+    .text-matte-green { color: #556B2F; }
+    .text-olive-green { color: #6B8E23; }
+    .title-font { font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0.2px; }
+    .hover-cursive:hover { font-family: 'Kalam', cursive; }
+    .gradient-bg { background: linear-gradient(135deg, #AAB99A 0%, #C1D2AF 50%, #9ACD32 100%); }
+    .glass-effect { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.9); }
+    .input-focus:focus { box-shadow: 0 0 0 3px rgba(107, 142, 35, 0.3); }
+  </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+  
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl flex items-center justify-center min-h-screen">
+    
+    <!-- Left Side - Branding -->
+    <div class="hidden lg:flex lg:w-1/2 flex-col items-center justify-center p-12">
+      <div class="text-center space-y-6">
+        <h1 class="title-font text-6xl font-bold text-white drop-shadow-lg leading-tight">
+          Where Flavor<br>
+          <span class="text-olive-green">Meets</span><br>
+          Community
+        </h1>
+        <p class="text-xl text-white/90 font-medium max-w-md">
+          Discover, share, and savor the world's most delicious recipes with fellow food enthusiasts
+        </p>
+        <div class="flex items-center justify-center space-x-4 mt-8">
+          <i class="fas fa-utensils text-3xl text-white/80"></i>
+          <i class="fas fa-heart text-3xl text-red-400"></i>
+          <i class="fas fa-users text-3xl text-white/80"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - Login Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8">
+      <div class="glass-effect rounded-3xl shadow-2xl p-10 w-full max-w-md border border-white/20">
+        
+        <!-- Mobile Branding -->
+        <div class="lg:hidden text-center mb-8">
+          <h2 class="title-font text-3xl font-bold text-olive-green mb-2">SavoryFeeds</h2>
+          <p class="text-gray-600">Where Flavor Meets Community</p>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginSection">
+          <h3 class="title-font text-2xl font-bold text-olive-green mb-6 text-center">Welcome Back</h3>
+          
+          <form id="loginForm" class="space-y-6">
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-user mr-2"></i>Username
+              </label>
+              <input 
+                type="text" 
+                id="loginUsername" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Enter your username"
+              >
+              <p id="loginUsernameError" class="text-red-500 text-sm mt-1 hidden">Please enter your username</p>
+            </div>
+
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-lock mr-2"></i>Password
+              </label>
+              <input 
+                type="password" 
+                id="loginPassword" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Enter your password"
+              >
+              <p id="loginPasswordError" class="text-red-500 text-sm mt-1 hidden">Please enter your password</p>
+            </div>
+
+            <div id="loginError" class="text-red-500 text-sm text-center hidden"></div>
+
+            <button 
+              type="submit" 
+              class="w-full py-3 bg-olive-green text-white font-semibold rounded-xl shadow-lg hover:bg-opacity-90 transition-all duration-200 transform hover:scale-105"
+            >
+              <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+            </button>
+
+            <div class="text-center">
+              <p class="text-gray-600">
+                New to SavoryFeeds? 
+                <button type="button" onclick="showSignup()" class="text-olive-green font-semibold hover:underline">
+                  Create Account
+                </button>
+              </p>
+            </div>
+
+            <div class="text-center">
+              <button 
+                type="button" 
+                onclick="continueAsGuest()" 
+                class="text-gray-500 hover:text-olive-green transition-colors duration-200"
+              >
+                <i class="fas fa-user-secret mr-1"></i>Continue as Guest
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signupSection" class="hidden">
+          <h3 class="title-font text-2xl font-bold text-olive-green mb-6 text-center">Join Our Community</h3>
+          
+          <form id="signupForm" class="space-y-4">
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-user-circle mr-2"></i>Full Name
+              </label>
+              <input 
+                type="text" 
+                id="signupFullname" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Enter your full name"
+              >
+              <p id="signupFullnameError" class="text-red-500 text-sm mt-1 hidden">Please enter your full name</p>
+            </div>
+
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-envelope mr-2"></i>Email
+              </label>
+              <input 
+                type="email" 
+                id="signupEmail" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Enter your email"
+              >
+              <p id="signupEmailError" class="text-red-500 text-sm mt-1 hidden">Please enter a valid email</p>
+            </div>
+
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-user mr-2"></i>Username
+              </label>
+              <input 
+                type="text" 
+                id="signupUsername" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Choose a username"
+              >
+              <p id="signupUsernameError" class="text-red-500 text-sm mt-1 hidden">Please choose a username</p>
+            </div>
+
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-lock mr-2"></i>Password
+              </label>
+              <input 
+                type="password" 
+                id="signupPassword" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Create a password"
+              >
+              <p id="signupPasswordError" class="text-red-500 text-sm mt-1 hidden">Please create a password</p>
+            </div>
+
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">
+                <i class="fas fa-lock mr-2"></i>Confirm Password
+              </label>
+              <input 
+                type="password" 
+                id="signupConfirmPassword" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none input-focus transition-all duration-200"
+                placeholder="Confirm your password"
+              >
+              <p id="signupConfirmPasswordError" class="text-red-500 text-sm mt-1 hidden">Please confirm your password</p>
+            </div>
+
+            <div id="signupError" class="text-red-500 text-sm text-center hidden"></div>
+
+            <button 
+              type="submit" 
+              class="w-full py-3 bg-olive-green text-white font-semibold rounded-xl shadow-lg hover:bg-opacity-90 transition-all duration-200 transform hover:scale-105"
+            >
+              <i class="fas fa-user-plus mr-2"></i>Create Account
+            </button>
+
+            <div class="text-center">
+              <p class="text-gray-600">
+                Already have an account? 
+                <button type="button" onclick="showLogin()" class="text-olive-green font-semibold hover:underline">
+                  Sign In
+                </button>
+              </p>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Form switching
+    function showSignup() {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('signupSection').classList.remove('hidden');
+      clearErrors();
+    }
+
+    function showLogin() {
+      document.getElementById('signupSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      clearErrors();
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('[id$="Error"]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('input').forEach(el => {
+        el.classList.remove('border-red-500');
+        el.value = '';
+      });
+    }
+
+    // Login form handling
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      let valid = true;
+
+      // Clear previous errors
+      clearFieldErrors(['loginUsername', 'loginPassword']);
+      document.getElementById('loginError').classList.add('hidden');
+
+      // Validation
+      if (!username) {
+        showFieldError('loginUsername', 'loginUsernameError');
+        valid = false;
+      }
+      if (!password) {
+        showFieldError('loginPassword', 'loginPasswordError');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('isAuthenticated', 'true');
+          window.location.href = '/main';
+        } else {
+          document.getElementById('loginError').textContent = data.message;
+          document.getElementById('loginError').classList.remove('hidden');
+        }
+      } catch (error) {
+        document.getElementById('loginError').textContent = 'Connection error. Please try again.';
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    // Signup form handling
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const fullname = document.getElementById('signupFullname').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const username = document.getElementById('signupUsername').value.trim();
+      const password = document.getElementById('signupPassword').value.trim();
+      const confirmPassword = document.getElementById('signupConfirmPassword').value.trim();
+      let valid = true;
+
+      // Clear previous errors
+      clearFieldErrors(['signupFullname', 'signupEmail', 'signupUsername', 'signupPassword', 'signupConfirmPassword']);
+      document.getElementById('signupError').classList.add('hidden');
+
+      // Validation
+      if (!fullname) {
+        showFieldError('signupFullname', 'signupFullnameError');
+        valid = false;
+      }
+      if (!email || !email.includes('@')) {
+        showFieldError('signupEmail', 'signupEmailError');
+        valid = false;
+      }
+      if (!username) {
+        showFieldError('signupUsername', 'signupUsernameError');
+        valid = false;
+      }
+      if (!password) {
+        showFieldError('signupPassword', 'signupPasswordError');
+        valid = false;
+      }
+      if (!confirmPassword) {
+        showFieldError('signupConfirmPassword', 'signupConfirmPasswordError');
+        valid = false;
+      } else if (password !== confirmPassword) {
+        document.getElementById('signupConfirmPasswordError').textContent = 'Passwords do not match';
+        showFieldError('signupConfirmPassword', 'signupConfirmPasswordError');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      try {
+        const response = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullname, email, username, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('isAuthenticated', 'true');
+          window.location.href = '/main';
+        } else {
+          document.getElementById('signupError').textContent = data.message;
+          document.getElementById('signupError').classList.remove('hidden');
+        }
+      } catch (error) {
+        document.getElementById('signupError').textContent = 'Connection error. Please try again.';
+        document.getElementById('signupError').classList.remove('hidden');
+      }
+    });
+
+    // Helper functions
+    function showFieldError(fieldId, errorId) {
+      document.getElementById(fieldId).classList.add('border-red-500');
+      document.getElementById(errorId).classList.remove('hidden');
+    }
+
+    function clearFieldErrors(fieldIds) {
+      fieldIds.forEach(id => {
+        document.getElementById(id).classList.remove('border-red-500');
+      });
+    }
+
+    // Continue as guest
+    function continueAsGuest() {
+      localStorage.setItem('user', JSON.stringify({ username: 'Guest', fullname: 'Guest User' }));
+      localStorage.setItem('isAuthenticated', 'guest');
+      window.location.href = '/main';
+    }
+  </script>
+</body>
+</html>
